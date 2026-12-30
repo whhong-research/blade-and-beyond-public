@@ -151,7 +151,7 @@ function library(){
     <label class="order push"><select aria-label="排序" id="sort">${uniqueList([['rel','相关度'],['new','最新更新'],['old','最早发布']],([k,v])=>`<option value="${k}" ${ord===k?'selected':''}>${v}</option>`)}</select>${icon('chevron-down')}</label></div>
     ${params.get('topic')||params.get('kind')?`<div class="line chips">${uniqueList(['kind','topic'].filter(k=>params.get(k)),k=>`<button class="tag" data-clear="${k}">${esc(params.get(k))} ${icon('x')}</button>`)}</div>`:''}
     ${uniqueList(list,({d,lang,sample,v})=>`<div class="result">${mark(d)}<a class="resultLink" href="${read(d,lang)}"><h3>${hl(v.title,q)}</h3>
-     <p>${hl(sample,q)}</p><div class="meta"><b>${esc(lab(d))}</b> · ${date(d.date)}${lang!=='zh'?' · '+languages[lang]:''}${d.origin==='notes'?' · 叶片系列':''}</div></a></div>`)||`<div class="empty">${icon('search')}<h2>没有找到匹配的笔记</h2><p>试试更短的关键词，或清除筛选。</p><a class="tag" href="#/library">全部笔记</a></div>`}</section>
+     <p>${hl(sample,q)}</p><div class="meta"><b>${esc(lab(d))}</b> · ${date(d.date)}${lang!=='zh'?' · '+languages[lang]:''}${d.origin==='notes'?' · 研究笔记':''}</div></a></div>`)||`<div class="empty">${icon('search')}<h2>没有找到匹配的笔记</h2><p>试试更短的关键词，或清除筛选。</p><a class="tag" href="#/library">全部笔记</a></div>`}</section>
     ${relatedPanel(q,list)}</div>`
 }
 function topicTree(d){
@@ -206,11 +206,12 @@ function research(){
 }
 function archive(series){
   if(series){
-    const set=notes.filter(d=>d.origin==='notes').sort((a,b)=>a.title.localeCompare(b.title))
+    const diagramById={"24a25d364c6e16":"01","2049e8ea158268":"02","f22d1c188fd12a":"03"}
+    const set=notes.filter(d=>diagramById[d.id]||d.title.startsWith('风电叶片技术笔记')||d.aliases.includes('风电叶片技术笔记')).sort((a,b)=>a.title.localeCompare(b.title))
     return banner('风电叶片技术笔记','Blade Notes')+`<div class="wrap listing">${set.map((d,i)=>{
-      const num=String(i+1).padStart(2,'0')
+      const num=diagramById[d.id]
       return section('<a href="'+read(d)+'">'+esc(d.title)+'</a>','')+
-        '<div class="cloud"><a class="tag" href="'+read(d)+'">阅读笔记</a><a class="tag" href="./blade-notes/'+num+'.html">打开图文交互版</a></div>'
+        '<div class="cloud"><a class="tag" href="'+read(d)+'">阅读笔记</a>'+(num?'<a class="tag" href="./blade-notes/'+num+'.html">打开图文交互版</a>':'')+'</div>'
     }).join('')}</div>`
   }
   const years=tags(notes.map(d=>d.date.slice(0,4))).sort().reverse()
@@ -223,7 +224,7 @@ function about(){
   return banner('关于本站','About')+`<div class="wrap about"><article class="prose">
     <h2>Blade &amp; Beyond</h2>
     <p>这里记录我在学习风电叶片、结构健康监测与可靠性分析时遇到的问题。从叶根连接的结构细节，到海上风机的运维决策，文章沿着载荷、损伤和监测数据之间的联系展开。</p>
-    <p>初次阅读可以从<a href="#/insights">风电叶片技术笔记</a>开始。三篇文章都配有交互图表，可以切换截面、对照结构和查看原始文献。</p>
+    <p>初次阅读可以从<a href="#/insights">风电叶片技术笔记</a>开始。前 3 篇配有交互图表，可以切换截面、对照结构和查看原始文献。</p>
     <p>在<a href="#/library">知识库</a>中，可以用中英文关键词检索标题与正文。收藏记录和显示偏好保存在当前浏览器。</p>
     </article></div>`
 }
